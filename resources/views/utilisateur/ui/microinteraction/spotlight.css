@@ -1,0 +1,14 @@
+/* Halo qui suit la souris sur une carte. Usage : data-u-spotlight (+ --u-glow pour la couleur). */
+[data-u-spotlight] { position: relative; isolation: isolate; }
+[data-u-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--u-glow, rgb(var(--u-brand-2-rgb) / 0.2)), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+[data-u-spotlight]:hover::after { opacity: 1; }

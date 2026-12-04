@@ -1,0 +1,12 @@
+/* Mini-courbe serveur (cartes de l'accueil). */
+.u-mini { display: block; width: 100%; height: auto; overflow: visible; }
+.u-mini__line {
+    fill: none; stroke: currentColor; stroke-width: 2.2;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+    transition: stroke-dashoffset 1.3s var(--u-ease-out) 0.2s;
+}
+.u-mini__area { opacity: 0; transition: opacity 0.8s ease 0.6s; }
+.u-mini__dot { fill: #fff; stroke: currentColor; stroke-width: 2; opacity: 0; transition: opacity 0.4s ease 1.3s; }
+.is-visible .u-mini__line { stroke-dashoffset: 0; }
+.is-visible .u-mini__area, .is-visible .u-mini__dot { opacity: 1; }

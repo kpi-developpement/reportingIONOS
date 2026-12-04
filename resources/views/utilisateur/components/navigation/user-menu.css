@@ -1,0 +1,100 @@
+.u-user { position: relative; }
+
+.u-user__toggle {
+    display: flex; align-items: center; gap: 10px;
+    height: 46px; padding: 4px 12px 4px 4px;
+    border: 1px solid var(--u-line);
+    border-radius: var(--u-radius-pill);
+    background: rgb(255 255 255 / 0.75);
+    font: inherit; color: inherit;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+.u-user__toggle:hover, .u-user__toggle[aria-expanded="true"] {
+    border-color: rgb(var(--u-brand-rgb) / 0.35);
+    background: #fff;
+    box-shadow: 0 10px 24px -14px rgb(var(--u-brand-rgb) / 0.6);
+}
+
+/* Avatar : anneau dégradé qui tourne au survol */
+.u-user__avatar {
+    position: relative;
+    display: grid; place-items: center;
+    width: 38px; height: 38px; flex: none;
+    border-radius: 50%;
+    isolation: isolate;
+}
+.u-user__avatar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--u-blue-400), var(--u-cyan), var(--u-brand-3), var(--u-blue), var(--u-blue-400));
+    animation: u-spin 4s linear infinite paused;
+}
+.u-user__toggle:hover .u-user__avatar::before { animation-play-state: running; }
+.u-user__avatar span {
+    display: grid; place-items: center;
+    width: calc(100% - 4px); height: calc(100% - 4px);
+    border-radius: 50%;
+    background: var(--u-grad-brand);
+    color: #fff;
+    font-family: var(--u-font-display); font-weight: 800; font-size: 15px;
+    box-shadow: inset 0 0 0 2px #fff;
+}
+.u-user__avatar--lg { width: 52px; height: 52px; }
+.u-user__avatar--lg span { font-size: 20px; }
+
+.u-user__who { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.u-user__name { font-size: 12.5px; font-weight: 700; color: var(--u-ink-900); max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-user__role { font-family: var(--u-font-mono); font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--u-ink-400); }
+.u-user__chevron { font-size: 10px; color: var(--u-ink-400); transition: transform 0.35s var(--u-ease-spring); }
+.u-user__toggle[aria-expanded="true"] .u-user__chevron { transform: rotate(180deg); }
+
+/* Panneau */
+.u-user__panel {
+    position: absolute; top: calc(100% + 12px); right: 0;
+    width: 280px;
+    padding: 16px;
+    border-radius: var(--u-radius-lg);
+    background: rgb(255 255 255 / 0.97);
+    border: 1px solid var(--u-line);
+    box-shadow: 0 30px 60px -20px rgb(14 19 48 / 0.35);
+    transform-origin: top right;
+    animation: u-pop-in 0.32s var(--u-ease-spring);
+}
+@keyframes u-pop-in { from { opacity: 0; transform: translateY(-8px) scale(0.94); } }
+
+.u-user__head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--u-line); }
+.u-user__panel-name { margin-bottom: 5px; font-family: var(--u-font-display); font-weight: 800; font-size: 15px; color: var(--u-ink-900); }
+
+.u-user__section { margin: 14px 2px 8px; font-family: var(--u-font-mono); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--u-ink-400); }
+.u-user__access { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.u-user__access li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--u-radius-md);
+    background: var(--u-surface-muted);
+    font-size: 13px; font-weight: 600; color: var(--u-ink-700);
+}
+.u-user__access li > i:first-child { color: var(--u-blue); width: 16px; text-align: center; }
+.u-user__state { margin-left: auto; }
+.u-user__access li.is-on .u-user__state { color: var(--u-success); }
+.u-user__access li.is-off { opacity: 0.55; }
+
+.u-user__logout-form { margin: 14px 0 0; }
+.u-user__logout {
+    width: 100%; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid #fecdd3;
+    border-radius: var(--u-radius-md);
+    background: var(--u-danger-soft);
+    color: #be123c;
+    font: 700 13px var(--u-font-sans);
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.u-user__logout:hover { background: var(--u-danger); border-color: var(--u-danger); color: #fff; }
+
+@media (max-width: 900px) {
+    .u-user__who, .u-user__chevron { display: none; }
+    .u-user__toggle { padding: 3px; }
+}

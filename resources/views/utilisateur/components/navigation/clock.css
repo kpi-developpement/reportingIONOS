@@ -1,0 +1,13 @@
+.u-clock {
+    display: inline-flex; align-items: center; gap: 9px;
+    height: 38px; padding: 0 14px;
+    border-radius: var(--u-radius-pill);
+    background: rgb(255 255 255 / 0.7);
+    border: 1px solid var(--u-line);
+    white-space: nowrap;
+}
+.u-clock__time { font-family: var(--u-font-mono); font-size: 13px; font-weight: 800; color: var(--u-ink-900); letter-spacing: 0.5px; }
+.u-clock__time .u-clock__sep { animation: u-blink 1s steps(1) infinite; }
+.u-clock__date { font-size: 11.5px; font-weight: 600; color: var(--u-ink-500); text-transform: capitalize; }
+@keyframes u-blink { 50% { opacity: 0.2; } }
+@media (max-width: 1180px) { .u-clock { display: none; } }

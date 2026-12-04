@@ -1,0 +1,30 @@
+.u-donut { position: relative; width: 168px; aspect-ratio: 1; flex: none; }
+.u-donut__svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.u-donut__track { fill: none; stroke: rgb(var(--u-brand-rgb) / 0.08); stroke-width: 14; }
+.u-donut__seg {
+    fill: none;
+    stroke: var(--u-accent);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    stroke-dashoffset: var(--off, 0);
+    transition: stroke-dasharray 1.2s var(--u-ease-out), stroke-dashoffset 1.2s var(--u-ease-out), stroke-width 0.35s var(--u-ease-spring), opacity 0.3s ease;
+    cursor: pointer;
+}
+.u-donut.is-drawn .u-donut__seg { stroke-dasharray: var(--len, 0) 100; }
+.u-donut:hover .u-donut__seg { opacity: 0.35; }
+.u-donut .u-donut__seg.is-hover { opacity: 1; stroke-width: 19; }
+.u-donut .u-donut__seg.is-zero { opacity: 0; pointer-events: none; }
+
+.u-donut__center {
+    position: absolute; inset: 22%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.u-donut__center-label { font-family: var(--u-font-mono); font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--u-ink-400); }
+.u-donut__center-value { font-family: var(--u-font-display); font-size: 19px; font-weight: 800; color: var(--u-ink-900); letter-spacing: -0.4px; }
+.u-donut__center-value.is-swap { animation: u-donut-swap 0.35s var(--u-ease-spring); }
+@keyframes u-donut-swap { from { opacity: 0; transform: scale(0.85); } }
+.u-donut.is-focus .u-donut__seg { opacity: 0.35; }

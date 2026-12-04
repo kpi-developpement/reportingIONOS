@@ -1,0 +1,19 @@
+.u-select { position: relative; display: inline-flex; align-items: center; }
+.u-select__field {
+    appearance: none; -webkit-appearance: none;
+    height: 34px;
+    padding: 0 32px 0 14px;
+    border-radius: var(--u-radius-pill);
+    font: 700 12px var(--u-font-sans);
+    cursor: pointer;
+    outline: none;
+    transition: border-color var(--u-dur-base) ease, box-shadow var(--u-dur-base) ease;
+}
+.u-select__field:focus-visible { box-shadow: var(--u-focus-ring); }
+.u-select__chevron { position: absolute; right: 12px; font-size: 9px; pointer-events: none; }
+
+.u-select--dark .u-select__field { border: 1px solid rgba(148, 163, 184, 0.24); background: rgba(255, 255, 255, 0.06); color: #e2ecff; }
+.u-select--dark .u-select__field option { color: var(--u-ink-900); }
+.u-select--dark .u-select__chevron { color: var(--u-dark-ink-soft); }
+.u-select--light .u-select__field { border: 1px solid var(--u-line); background: var(--u-surface); color: var(--u-ink-900); }
+.u-select--light .u-select__chevron { color: var(--u-ink-500); }

@@ -1,0 +1,3 @@
+/* Retour tactile au clic : léger enfoncement. Usage : class="u-press" */
+.u-press { transition: transform var(--u-dur-fast) var(--u-ease-std); }
+.u-press:active { transform: scale(0.97); }

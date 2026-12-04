@@ -1,0 +1,16 @@
+/* Respect de prefers-reduced-motion : tout est visible, rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .u-reveal, .u-rise, .u-word { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .u-backdrop__blob { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .u-backdrop__beam, .u-backdrop__spot, .u-backdrop__cell, .u-backdrop__trail, .u-cursor { display: none !important; }
+    .u-backdrop__blob, .u-orb *, .u-orb__core { animation: none !important; }
+    .u-orb__chart path { stroke-dashoffset: 0 !important; }
+}

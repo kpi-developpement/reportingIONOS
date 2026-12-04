@@ -1,0 +1,20 @@
+/* Apparition au scroll. Usage : class="u-reveal" style="--d: 120ms" */
+.u-reveal {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+    transition:
+        opacity var(--u-dur-slow) var(--u-ease-out),
+        transform var(--u-dur-slow) var(--u-ease-out);
+    transition-delay: var(--d, 0ms);
+}
+.u-reveal.is-visible { opacity: 1; transform: none; }
+.u-reveal.is-settled { transition-delay: 0ms; }
+
+/* Apparition immédiate au chargement (sans scroll). Usage : class="u-rise" */
+.u-rise {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: u-rise var(--u-dur-slow) var(--u-ease-out) forwards;
+    animation-delay: var(--d, 0ms);
+}
+@keyframes u-rise { to { opacity: 1; transform: none; } }

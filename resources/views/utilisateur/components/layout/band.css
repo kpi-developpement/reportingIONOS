@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Bandeau d'en-tête coloré.
+   Décor fixe (grille, anneaux) peint une fois ; seuls 2 halos et 1 reflet bougent (transform).
+   Le bandeau n'a PAS d'overflow:hidden (le menu de période doit pouvoir déborder) :
+   c'est .u-band__bg qui découpe le décor.
+   ========================================================================== */
+.u-band {
+    --u-band: var(--u-band-kyntus);
+    --u-band-glow: rgb(var(--u-brand-rgb) / 0.55);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u-space-6);
+    margin: var(--u-space-1) 0 0;
+    padding: 34px 38px 124px;
+    border-radius: 32px;
+    color: #fff;
+}
+.u-band--tesseo { --u-band: var(--u-band-tesseo); }
+/* Menu de période ouvert : le bandeau passe au-dessus du contenu qui le chevauche. */
+.u-band:has([aria-expanded="true"]) { z-index: 20; }
+
+.u-band__bg {
+    position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    background: var(--u-band);
+    box-shadow: 0 40px 70px -40px var(--u-band-glow), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.u-band__grid {
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 75% 20%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse at 75% 20%, #000 10%, transparent 70%);
+}
+.u-band__rings {
+    position: absolute; right: -120px; top: -160px;
+    width: 560px; height: 560px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 46px, rgb(255 255 255 / 0.07) 47px 48px, transparent 49px 70px);
+    -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+}
+.u-band__blob {
+    position: absolute; border-radius: 50%;
+    will-change: transform;
+}
+.u-band__blob--1 {
+    width: 420px; height: 420px; right: 8%; top: -220px;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.2), transparent);
+    animation: u-band-float 14s ease-in-out infinite alternate;
+}
+.u-band__blob--2 {
+    width: 360px; height: 360px; left: -120px; bottom: -220px;
+    background: radial-gradient(circle closest-side, rgb(var(--u-tint-2-rgb) / 0.45), transparent);
+    animation: u-band-float 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes u-band-float { to { transform: translate3d(-80px, 60px, 0) scale(1.15); } }
+/* Projecteur qui suit la souris : halo + grille plus vive (fenêtre déplacée en transform, grille
+   intérieure décalée modulo 44px → toujours alignée sur .u-band__grid). Voir band.js. */
+.u-band__spot {
+    position: absolute; top: 0; left: 0;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.13), rgb(var(--u-tint-2-rgb) / 0.06) 55%, transparent);
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    opacity: 0;
+    visibility: hidden; /* invisible = hors composition : 0 coût quand la souris n'est pas là */
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+    will-change: transform;
+}
+.u-band__spot-grid {
+    position: absolute; top: 0; left: 0;
+    width: calc(100% + 88px); height: calc(100% + 88px);
+    background-image:
+        radial-gradient(circle at 0.5px 0.5px, rgb(255 255 255 / 0.75) 1.2px, transparent 1.7px),
+        linear-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.2) 1px, transparent 1px);
+    background-size: 44px 44px;
+    will-change: transform;
+}
+.u-band.is-lit .u-band__spot { opacity: 1; visibility: visible; transition: opacity 0.5s ease, visibility 0s; }
+
+/* Reflet qui traverse le bandeau toutes les 9 s */
+.u-band__shine {
+    position: absolute; top: -40%; left: 0;
+    width: 160px; height: 180%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+    transform: translate3d(-200px, 0, 0) rotate(18deg);
+    will-change: transform;
+    animation: u-band-shine 9s var(--u-ease-std) infinite;
+}
+@keyframes u-band-shine {
+    0%, 55% { transform: translate3d(-200px, 0, 0) rotate(18deg); }
+    100% { transform: translate3d(1500px, 0, 0) rotate(18deg); }
+}
+
+/* --- Contenu --- */
+.u-band__main { min-width: 0; }
+.u-band__crumbs {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+    font-size: 12.5px; font-weight: 600;
+    color: rgb(255 255 255 / 0.7);
+}
+.u-band__crumbs a { display: inline-flex; align-items: center; gap: 7px; color: inherit; text-decoration: none; transition: color 0.2s ease; }
+.u-band__crumbs a:hover { color: #fff; }
+.u-band__crumbs > i { font-size: 9px; opacity: 0.6; }
+.u-band__crumbs b { color: #fff; }
+
+.u-band .u-page-title { font-size: clamp(30px, 4vw, 48px); letter-spacing: -1.4px; margin: 0; }
+
+/* Titre précédé de l'emblème de la société (tuile de verre + anneau qui tourne) */
+.u-band__title { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+.u-band__emblem {
+    position: relative; flex: none;
+    display: grid; place-items: center;
+    width: 60px; height: 60px;
+    border-radius: 19px;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.06));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), 0 18px 34px -14px rgb(0 0 0 / 0.6);
+    color: #fff; font-size: 24px;
+    isolation: isolate;
+}
+.u-band__emblem::before {
+    content: ""; position: absolute; inset: -5px; z-index: -1;
+    border-radius: 23px;
+    background: conic-gradient(from 0deg, transparent 0 55%, var(--u-cyan) 75%, #fff 82%, transparent 90%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    padding: 1.5px;
+    animation: u-spin 6s linear infinite;
+}
+.u-band__emblem i { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.3)); }
+.u-band .u-word {
+    /* Blanc au début et à la fin du reflet, cyan pendant son passage. */
+    background-image: linear-gradient(115deg, #fff 0%, #fff 42%, #67e8f9 50%, #fff 58%, #e0e7ff 100%);
+}
+
+.u-band__sentence {
+    margin: 0;
+    max-width: 640px;
+    font-size: 15.5px; line-height: 1.6;
+    color: rgb(255 255 255 / 0.78);
+}
+.u-band__sentence b { color: #fff; font-weight: 700; }
+.u-band__sentence .u-num { font-family: var(--u-font-mono); font-weight: 800; letter-spacing: -0.3px; }
+.u-band__sentence .is-up { color: #6ee7b7; }
+.u-band__sentence .is-down { color: #fda4af; }
+
+.u-band__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.u-band__chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border-radius: var(--u-radius-pill);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    font-size: 12px; font-weight: 600;
+    color: rgb(255 255 255 / 0.88);
+    transition: background-color 0.25s ease, transform 0.35s var(--u-ease-spring);
+}
+.u-band__chip:hover { background: rgb(255 255 255 / 0.18); transform: translate3d(0, -2px, 0); }
+.u-band__chip b { color: #fff; }
+
+/* Colonne de droite : panneau de verre (période + pouls de l'année). Pas de backdrop-filter (fps). */
+.u-band__aside {
+    display: flex; flex-direction: column; align-items: stretch;
+}
+.u-band__panel {
+    width: 360px;
+    padding: 16px 18px 14px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05) 60%, rgb(255 255 255 / 0.08));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.25), 0 24px 48px -24px rgb(0 0 0 / 0.55);
+}
+.u-band__panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.u-band__aside-label { font-family: var(--u-font-mono); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: rgb(255 255 255 / 0.6); }
+.u-band__aside-hint { font-size: 11.5px; color: rgb(255 255 255 / 0.55); }
+.u-band .u-period__toggle {
+    height: 40px; padding: 0 14px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--u-navy);
+    font-size: 14px;
+    box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.55), inset 0 -2px 0 rgb(var(--u-brand-rgb) / 0.12);
+}
+.u-band .u-period__toggle:hover { box-shadow: 0 18px 36px -12px rgb(0 0 0 / 0.6), inset 0 -2px 0 rgb(var(--u-brand-rgb) / 0.2); }
+
+/* Contenu qui chevauche le bas du bandeau */
+.u-overlap { position: relative; z-index: 2; margin-top: -96px; }
+
+@media (max-width: 860px) {
+    .u-band { grid-template-columns: 1fr; padding: 26px 22px 110px; border-radius: 26px; }
+    .u-band__aside { align-items: stretch; }
+    .u-band__panel { width: 100%; }
+    .u-band__emblem { width: 48px; height: 48px; border-radius: 15px; font-size: 19px; }
+    .u-band__emblem::before { border-radius: 19px; }
+    .u-band__rings { width: 380px; height: 380px; right: -160px; }
+}

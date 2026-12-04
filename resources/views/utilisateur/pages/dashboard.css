@@ -1,0 +1,12 @@
+/* Mise en page du dashboard : grille « bento » de la vue d'ensemble + rythme des sections. */
+.u-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: var(--u-space-5);
+    align-items: stretch;
+}
+[data-page="dashboard"] .u-section-title { margin-top: 44px; }
+
+@media (max-width: 1060px) {
+    .u-bento { grid-template-columns: 1fr; }
+}

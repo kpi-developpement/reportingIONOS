@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Carte KPI colorée (une couleur par type), recto / verso en 3D.
+   Perf : tilt + flip + reflet = transform uniquement.
+   ========================================================================== */
+.u-total {
+    position: relative;
+    perspective: 1400px;
+    border-radius: 24px;
+    transition: opacity var(--u-dur-slow) var(--u-ease-out), transform 0.6s var(--u-ease-spring);
+    transition-delay: var(--d, 0ms);
+    will-change: transform;
+}
+.u-total.is-settled { transition-delay: 0ms; }
+
+.u-total__inner {
+    position: relative;
+    display: grid;
+    min-height: 300px;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.u-total.is-flipped .u-total__inner { transform: rotateY(180deg); }
+
+.u-total__face {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex; flex-direction: column;
+    padding: 22px 22px 18px;
+    border-radius: 24px;
+    overflow: hidden;
+    color: #fff;
+    background: var(--u-grad);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 24px 44px -22px var(--u-accent), 0 8px 18px -10px rgb(14 19 48 / 0.35);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    isolation: isolate;
+    transition: box-shadow 0.5s ease;
+}
+.u-total__face--back { transform: rotateY(180deg); }
+.u-total:hover .u-total__face { box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 40px 70px -26px var(--u-accent), 0 12px 24px -12px rgb(14 19 48 / 0.4); }
+.u-total__face > * { position: relative; z-index: 3; }
+
+/* Décor : halo qui dérive + motif de cercles */
+.u-total__mesh {
+    position: absolute !important; z-index: 0 !important;
+    width: 260px; height: 260px; right: -90px; top: -110px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.28), transparent);
+    will-change: transform;
+    animation: u-total-mesh 9s ease-in-out infinite alternate;
+}
+/* Verso : le halo ne tourne que quand la carte est retournée. */
+.u-total__face--back .u-total__mesh { animation-play-state: paused; }
+.u-total.is-flipped .u-total__face--back .u-total__mesh { animation-play-state: running; }
+.u-total.is-flipped .u-total__face--front .u-total__mesh { animation-play-state: paused; }
+@keyframes u-total-mesh { to { transform: translate3d(-60px, 70px, 0) scale(1.3); } }
+.u-total__pattern {
+    position: absolute !important; z-index: 0 !important; inset: 0;
+    background:
+        radial-gradient(circle at 100% 100%, transparent 58px, rgb(255 255 255 / 0.07) 59px, rgb(255 255 255 / 0.07) 60px, transparent 61px),
+        radial-gradient(circle at 100% 100%, transparent 98px, rgb(255 255 255 / 0.06) 99px, rgb(255 255 255 / 0.06) 100px, transparent 101px),
+        radial-gradient(circle at 100% 100%, transparent 138px, rgb(255 255 255 / 0.05) 139px, rgb(255 255 255 / 0.05) 140px, transparent 141px);
+}
+.u-total .u-glare { z-index: 2 !important; position: absolute !important; }
+
+/* En-tête */
+.u-total__head { display: flex; align-items: center; gap: 11px; }
+.u-total__icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; flex: none;
+    border-radius: 13px;
+    background: rgb(255 255 255 / 0.18);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), 0 8px 18px -8px rgb(0 0 0 / 0.35);
+    font-size: 16px;
+    transition: transform 0.6s var(--u-ease-spring);
+}
+.u-total:hover .u-total__icon { transform: rotate(-12deg) scale(1.1); }
+.u-total__name { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.u-total__name b { font-size: 15px; letter-spacing: 0.6px; }
+.u-total__name small { font-size: 11.5px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-total__share {
+    margin-left: auto;
+    padding: 5px 10px;
+    border-radius: var(--u-radius-pill);
+    background: rgb(0 0 0 / 0.16);
+    font-family: var(--u-font-mono); font-size: 11.5px; font-weight: 800;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+/* Montant */
+.u-total__label { margin-top: 20px; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.8; }
+.u-total__amount {
+    margin: 6px 0 10px;
+    font-family: var(--u-font-display); font-weight: 800;
+    font-size: clamp(28px, 2.7vw, 36px);
+    letter-spacing: -1px;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+    transform-origin: left center;
+    transition: transform 0.5s var(--u-ease-spring);
+}
+.u-total:hover .u-total__face--front .u-total__amount { transform: scale(1.05); }
+.u-total__amount--sm { font-size: clamp(24px, 2.3vw, 30px); }
+.u-total .u-trend { align-self: flex-start; }
+
+/* Mini-courbe en blanc */
+.u-total .u-sparkline { margin-top: auto; padding-top: 12px; color: #fff; }
+.u-total .u-sparkline__dot { fill: var(--u-accent); stroke: #fff; }
+.u-total .u-sparkline__line { filter: none; }
+.u-total .u-sparkline__axis { color: rgb(255 255 255 / 0.65); }
+.u-total .u-sparkline__svg { transform-origin: bottom; transition: transform 0.5s var(--u-ease-spring); }
+.u-total:hover .u-sparkline__svg { transform: scaleY(1.15); }
+
+/* Bouton retourner */
+.u-total__flip {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 12px;
+    padding: 7px 13px;
+    border: 0;
+    border-radius: var(--u-radius-pill);
+    background: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+    color: #fff;
+    font: 700 11.5px var(--u-font-sans);
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.3s var(--u-ease-spring);
+}
+.u-total__flip i { transition: transform 0.6s var(--u-ease-spring); }
+.u-total__flip:hover { background: rgb(255 255 255 / 0.28); }
+.u-total__flip:hover i { transform: rotate(-180deg); }
+.u-total__flip:active { transform: scale(0.95); }
+
+/* Verso : détails */
+.u-total__details { margin: 4px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.u-total__details > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgb(255 255 255 / 0.14); font-size: 12.5px; }
+.u-total__details dt { opacity: 0.8; }
+.u-total__details dd { margin: 0; font-family: var(--u-font-mono); font-weight: 800; }
+.u-total__ratio { flex-wrap: wrap; border-bottom: 0 !important; }
+.u-total__ratio-bar { flex-basis: 100%; height: 6px; border-radius: 6px; background: rgb(0 0 0 / 0.18); overflow: hidden; }
+.u-total__ratio-bar span { display: block; height: 100%; border-radius: inherit; background: #fff; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 1s var(--u-ease-out); }

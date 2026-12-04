@@ -1,0 +1,11 @@
+/* Transition douce entre deux pages (View Transitions API, navigateurs récents ; ignoré ailleurs). */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: u-page-out 0.28s var(--u-ease-std) both; }
+::view-transition-new(root) { animation: u-page-in 0.45s var(--u-ease-out) both; }
+
+/* La barre reste fixe pendant la transition. */
+.u-topbar { view-transition-name: u-topbar; }
+
+@keyframes u-page-out { to { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(4px); } }
+@keyframes u-page-in { from { opacity: 0; transform: translateY(16px) scale(0.99); filter: blur(6px); } }

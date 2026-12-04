@@ -1,0 +1,24 @@
+.u-sparkline { color: var(--u-accent, var(--u-racc)); }
+.u-sparkline__svg { display: block; width: 100%; height: 48px; overflow: visible; }
+.u-sparkline__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px currentColor);
+    stroke-dasharray: var(--len, 0);
+    stroke-dashoffset: var(--len, 0);
+    transition: stroke-dashoffset 1.1s var(--u-ease-out);
+}
+.u-sparkline.is-drawn .u-sparkline__line { stroke-dashoffset: 0; }
+.u-sparkline__area { opacity: 0; transition: opacity 0.8s ease 0.3s; }
+.u-sparkline.is-drawn .u-sparkline__area { opacity: 1; }
+.u-sparkline__dot { fill: var(--u-dark-2); stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; transition: cx 0.3s var(--u-ease-out), cy 0.3s var(--u-ease-out); }
+.u-sparkline__axis {
+    display: flex; justify-content: space-between;
+    margin-top: 4px;
+    font-family: var(--u-font-mono); font-size: 9.5px; letter-spacing: 0.6px;
+    color: var(--u-dark-ink-muted);
+}

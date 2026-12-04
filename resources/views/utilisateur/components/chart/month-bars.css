@@ -1,0 +1,106 @@
+/* Barres des 12 mois (dans le bloc montants). Hauteurs = transform: scaleY → aucun reflow. */
+.u-mbars { margin-top: 22px; padding-top: 18px; border-top: 1px dashed rgb(var(--u-brand-rgb) / 0.14); }
+.u-mbars__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; }
+.u-mbars__title { font-family: var(--u-font-mono); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--u-ink-500); }
+.u-mbars__meta { display: inline-flex; align-items: center; gap: 14px; }
+.u-mbars__hint { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--u-ink-400); }
+.u-mbars__avgchip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 10px 3px 8px;
+    border-radius: var(--u-radius-pill);
+    background: var(--u-blue-50);
+    box-shadow: inset 0 0 0 1px rgb(var(--u-brand-rgb) / 0.14);
+    font-size: 11px; color: var(--u-ink-500);
+    white-space: nowrap;
+}
+.u-mbars__avgchip b { font-family: var(--u-font-mono); font-size: 11px; color: var(--u-blue); }
+.u-mbars__dash { width: 16px; border-top: 1.5px dashed rgb(var(--u-brand-rgb) / 0.55); }
+
+.u-mbars__plot {
+    --label: 22px;
+    position: relative;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    height: 112px;
+}
+.u-mbars__bar {
+    position: relative;
+    display: flex; flex-direction: column;
+    height: 100%; padding: 0;
+    border: 0; background: none;
+    cursor: pointer;
+    font: inherit;
+    border-radius: 8px;
+}
+.u-mbars__col {
+    position: relative; flex: 1;
+    border-radius: 8px;
+    background: rgb(var(--u-brand-rgb) / 0.05);
+    overflow: hidden;
+    transition: background-color 0.25s ease;
+}
+.u-mbars__fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--u-brand-light) 0%, rgb(var(--u-brand-2-rgb)) 55%, var(--u-blue) 100%);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 0.9s var(--u-ease-spring), opacity 0.3s ease;
+    transition-delay: calc(var(--i) * 45ms), 0s;
+}
+.is-visible .u-mbars__fill { transform: scaleY(max(var(--h), 0.015)); }
+.u-mbars__label {
+    height: var(--label); padding-top: 6px;
+    font-family: var(--u-font-mono); font-size: 10px; font-weight: 700;
+    color: var(--u-ink-400);
+    text-align: center;
+    transition: color 0.25s ease;
+}
+.u-mbars__tip {
+    position: absolute; left: 50%;
+    bottom: calc(var(--label) + (100% - var(--label)) * var(--h) + 6px);
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: var(--u-navy);
+    color: #fff;
+    font-family: var(--u-font-mono); font-size: 10px; font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, 4px, 0) scale(0.9);
+    transition: opacity 0.2s ease, transform 0.3s var(--u-ease-spring);
+    z-index: 3;
+}
+.u-mbars__avg {
+    position: absolute; left: -4px; right: -4px; z-index: 2;
+    bottom: calc(var(--label) + (100% - var(--label)) * var(--y));
+    border-top: 1.5px dashed rgb(var(--u-brand-rgb) / 0.4);
+    pointer-events: none;
+}
+
+
+/* Survol / mois choisi */
+.u-mbars__bar:hover .u-mbars__col { background: rgb(var(--u-brand-rgb) / 0.1); }
+.u-mbars__bar:hover .u-mbars__tip,
+.u-mbars__bar:focus-visible .u-mbars__tip,
+.u-mbars__bar.is-active .u-mbars__tip { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+.u-mbars__bar:hover .u-mbars__label { color: var(--u-ink-900); }
+.u-mbars.is-month .u-mbars__bar:not(.is-active):not(:hover) .u-mbars__fill { opacity: 0.3; }
+.u-mbars__bar.is-active .u-mbars__fill { background: linear-gradient(180deg, var(--u-cyan) 0%, var(--u-blue) 50%, var(--u-navy) 100%); }
+.u-mbars__bar.is-active .u-mbars__label { color: var(--u-blue); }
+.u-mbars__bar.is-peak .u-mbars__label::after { content: " ★"; color: #f59e0b; }
+.u-mbars__bar.is-empty { cursor: default; }
+/* Mois sans import : case hachurée en pointillés (on voit tout de suite ce qui manque) */
+.u-mbars__bar.is-empty .u-mbars__col {
+    background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--u-brand-rgb) / 0.045) 5px 6px);
+    box-shadow: inset 0 0 0 1px rgb(var(--u-brand-rgb) / 0.10);
+}
+.u-mbars__bar.is-empty .u-mbars__fill { display: none; }
+.u-mbars__bar.is-empty .u-mbars__label { color: rgb(var(--u-brand-rgb) / 0.3); }
+.u-mbars__bar.is-empty:hover .u-mbars__tip { opacity: 0; }
+
+@media (max-width: 640px) {
+    .u-mbars__plot { gap: 4px; height: 96px; }
+    .u-mbars__label { font-size: 8.5px; }
+    .u-mbars__hint { display: none; }
+    .u-mbars__bar.is-peak .u-mbars__label::after { content: ""; }
+}

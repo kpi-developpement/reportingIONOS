@@ -1,0 +1,14 @@
+/* Au survol, une couleur « remplit » l'élément en partant du curseur (cercle qui grandit).
+   Usage : data-u-fill (+ --u-fill pour la couleur). Le texte enfant passe en clair via .is-filled. */
+[data-u-fill] { position: relative; isolation: isolate; overflow: hidden; }
+[data-u-fill]::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--u-fill, linear-gradient(135deg, var(--u-navy), var(--u-blue)));
+    clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
+    transition: clip-path 0.65s var(--u-ease-out);
+}
+[data-u-fill]:hover::before,
+[data-u-fill]:focus-visible::before { clip-path: circle(150% at var(--mx, 50%) var(--my, 50%)); }

@@ -1,0 +1,82 @@
+/* Carte de chaleur types × mois (carte claire). Couleur de case = couleur du type mélangée au blanc. */
+.u-heat {
+    margin-top: var(--u-space-5);
+    padding: 22px 24px 18px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.88));
+    border: 1px solid rgb(255 255 255 / 0.95);
+    box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgb(var(--u-brand-rgb) / 0.06), 0 24px 50px -32px rgb(30 27 75 / 0.45);
+}
+.u-heat__head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.u-heat__icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 13px;
+    background: linear-gradient(135deg, #f97316, #ec4899 45%, var(--u-blue));
+    color: #fff; font-size: 15px;
+    box-shadow: 0 10px 22px -10px rgb(236 72 153 / 0.7);
+}
+.u-heat__heading { flex: 1; min-width: 220px; }
+.u-heat__heading h3 { margin: 0 0 2px; font-family: var(--u-font-display); font-size: 17px; color: var(--u-ink-900); }
+.u-heat__heading p { margin: 0; font-size: 12.5px; color: var(--u-ink-500); }
+.u-heat__scale { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--u-ink-400); }
+.u-heat__ramp { width: 90px; height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--u-blue-50), var(--u-brand-light), var(--u-blue)); }
+
+.u-heat__scroll { overflow-x: auto; margin-inline: -6px; padding: 0 6px 4px; scrollbar-width: thin; }
+.u-heat__table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+.u-heat__table th {
+    font-family: var(--u-font-mono); font-size: 10.5px; font-weight: 700;
+    color: var(--u-ink-400);
+    text-align: center;
+    padding: 2px 0 4px;
+    border-radius: 7px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+.u-heat__table thead th.is-col { color: #fff; background: var(--u-blue); }
+.u-heat__corner { width: 96px; text-align: left !important; }
+.u-heat__sumhead { width: 92px; }
+.u-heat__table tbody th {
+    text-align: left;
+    font-family: var(--u-font-sans); font-size: 12.5px; font-weight: 800;
+    color: var(--u-ink-900);
+    white-space: nowrap;
+}
+.u-heat__dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--u-grad, var(--u-grad-brand)); vertical-align: 1px; }
+.u-heat__totalrow { --u-accent: var(--u-blue); }
+
+.u-heat__table td { padding: 0; }
+.u-heat__cell {
+    --a: 0;
+    display: grid; place-items: center;
+    height: 40px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--u-accent, var(--u-blue)) calc(var(--a) * 100%), var(--u-surface-muted));
+    font-family: var(--u-font-mono); font-size: 11px;
+    color: var(--u-ink-700);
+    cursor: default;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.5s var(--u-ease-out), transform 0.6s var(--u-ease-spring), background-color 0.5s ease, box-shadow 0.25s ease, color 0.3s ease;
+    transition-delay: calc(var(--i) * 18ms), calc(var(--i) * 18ms), 0s, 0s, 0s;
+}
+.u-heat.is-visible .u-heat__cell { opacity: 1; transform: none; }
+.u-heat.is-settled .u-heat__cell { transition-delay: 0s; }
+.u-heat__cell b { font-weight: 800; }
+.u-heat__cell.is-strong { color: #fff; }
+.u-heat__cell.is-zero { color: var(--u-ink-400); }
+.u-heat__cell.is-peak { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85), 0 0 0 2px var(--u-accent); }
+.u-heat__totalrow .u-heat__cell { height: 34px; }
+
+/* Survol : la colonne et la ligne s'allument, la case grossit */
+td.is-col .u-heat__cell { box-shadow: 0 0 0 2px var(--u-accent); }
+td:hover .u-heat__cell { transform: scale(1.12); box-shadow: 0 10px 22px -8px var(--u-accent), 0 0 0 2px #fff; position: relative; z-index: 2; }
+.u-heat__table tr.is-dim { opacity: 0.35; }
+.u-heat__table tr { transition: opacity 0.3s ease; }
+
+.u-heat__sum { text-align: right; padding-right: 4px !important; }
+.u-heat__sum b { font-family: var(--u-font-mono); font-size: 12px; font-weight: 800; color: var(--u-ink-900); }
+.u-heat__totalrow .u-heat__sum b { color: var(--u-blue); }
+
+@media (max-width: 760px) {
+    .u-heat { padding: 18px 14px 14px; }
+    .u-heat__table tbody th, .u-heat__corner { position: sticky; left: 0; z-index: 3; background: #fff; }
+}

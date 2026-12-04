@@ -1,0 +1,17 @@
+.u-trend {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: var(--u-radius-pill);
+    font-size: 11.5px; font-weight: 600;
+    white-space: nowrap;
+    animation: u-trend-in 0.45s var(--u-ease-spring);
+}
+.u-trend__value { font-family: var(--u-font-mono); font-weight: 800; }
+.u-trend__ref { opacity: 0.75; }
+.u-trend.is-up   { background: rgb(16 185 129 / 0.14); color: #047857; }
+.u-trend.is-down { background: rgb(244 63 94 / 0.14); color: #be123c; }
+.u-trend.is-flat { background: rgb(100 116 139 / 0.12); color: var(--u-ink-500); }
+.u-trend.is-down .u-trend__icon { transform: scaleY(-1); }
+/* Variante sur fond coloré */
+.u-trend--on-color { background: rgb(255 255 255 / 0.18) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
+@keyframes u-trend-in { from { opacity: 0; transform: translateY(4px) scale(0.9); } }

@@ -1,0 +1,50 @@
+.u-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex: none; }
+
+.u-brand__logo {
+    position: relative;
+    display: grid; place-items: center;
+    width: 42px; height: 42px;
+    border-radius: 13px;
+    background: var(--u-grad-brand);
+    box-shadow: 0 10px 22px -8px rgb(var(--u-brand-rgb) / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    isolation: isolate;
+}
+/* Anneau conique qui tourne au survol (rotation = composité). */
+.u-brand__halo {
+    position: absolute; inset: -3px; z-index: -1;
+    border-radius: 15px;
+    background: conic-gradient(from 0deg, var(--u-blue-400), var(--u-cyan), var(--u-brand-3), var(--u-blue), var(--u-blue-400));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: u-spin 3s linear infinite paused;
+}
+.u-brand:hover .u-brand__halo { opacity: 1; animation-play-state: running; }
+
+/* Égaliseur : 4 barres qui pulsent (scaleY). */
+.u-brand__bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.u-brand__bars i {
+    display: block; width: 4px; height: 100%;
+    border-radius: 2px;
+    background: #fff;
+    transform-origin: bottom;
+    will-change: transform;
+    animation: u-eq 1.6s ease-in-out infinite;
+}
+.u-brand__bars i:nth-child(1) { animation-delay: -0.2s; transform: scaleY(0.45); }
+.u-brand__bars i:nth-child(2) { animation-delay: -0.9s; transform: scaleY(0.8); }
+.u-brand__bars i:nth-child(3) { animation-delay: -0.5s; transform: scaleY(0.6); }
+.u-brand__bars i:nth-child(4) { animation-delay: -1.3s; transform: scaleY(1); }
+@keyframes u-eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+.u-brand__text { display: flex; flex-direction: column; line-height: 1.1; }
+.u-brand__name {
+    font-family: var(--u-font-display); font-weight: 800; font-size: 17px; letter-spacing: 0.2px;
+    background: linear-gradient(100deg, var(--u-ink-900) 30%, var(--u-blue) 65%, var(--u-cyan));
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    transition: background-position 0.8s var(--u-ease-out);
+}
+.u-brand:hover .u-brand__name { background-position: 100% center; }
+.u-brand__sub { margin-top: 3px; font-family: var(--u-font-mono); font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--u-ink-400); }
+
+@media (max-width: 1000px) { .u-brand__text { display: none; } }

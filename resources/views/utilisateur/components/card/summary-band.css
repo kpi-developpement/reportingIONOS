@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Bloc héros des montants (verre clair + chiffres en dégradé + anneau).
+   ========================================================================== */
+.u-kpi {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--u-space-8);
+    padding: 30px 32px;
+    margin-bottom: var(--u-space-5);
+    border-radius: 26px;
+    background:
+        linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.82)),
+        var(--u-grad-brand-soft);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgb(var(--u-brand-rgb) / 0.07), 0 30px 60px -30px rgb(var(--u-brand-rgb) / 0.45);
+    overflow: hidden;
+    isolation: isolate;
+    --u-accent: var(--u-blue-400);
+    transition: transform 0.5s var(--u-ease-spring), box-shadow 0.5s ease;
+}
+.u-kpi:hover { transform: translateY(-4px); box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgb(var(--u-brand-rgb) / 0.12), 0 40px 70px -30px rgb(var(--u-brand-rgb) / 0.55); }
+
+/* Orbes décoratives qui flottent (transform uniquement) */
+.u-kpi__orb { position: absolute; z-index: -1; border-radius: 50%; will-change: transform; pointer-events: none; }
+.u-kpi__orb--1 { width: 340px; height: 340px; top: -170px; left: -90px; background: radial-gradient(circle closest-side, rgb(var(--u-brand-2-rgb) / 0.22), transparent); animation: u-kpi-float 14s ease-in-out infinite alternate; }
+.u-kpi__orb--2 { width: 300px; height: 300px; bottom: -170px; left: 34%; background: radial-gradient(circle closest-side, rgb(6 182 212 / 0.18), transparent); animation: u-kpi-float 18s ease-in-out infinite alternate-reverse; }
+@keyframes u-kpi-float { to { transform: translate3d(60px, 30px, 0) scale(1.15); } }
+
+.u-kpi__eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--u-font-mono); font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--u-ink-500);
+}
+.u-kpi__eyebrow-icon {
+    display: grid; place-items: center;
+    width: 30px; height: 30px; border-radius: 10px;
+    background: var(--u-grad-brand); color: #fff; font-size: 13px;
+    box-shadow: 0 8px 18px -8px rgb(var(--u-brand-rgb) / 0.7);
+}
+
+.u-kpi__amount {
+    margin: 14px 0 14px;
+    font-family: var(--u-font-display); font-weight: 800;
+    /* Taille pilotée par la largeur de la colonne (container query) et la longueur du montant (--n) :
+       « 1 059 514,99 € » garde ~54px, « 136 278 749,28 € » se réduit au lieu de passer sous l'anneau. */
+    font-size: clamp(26px, calc(100cqi / ((var(--n, 12) + 1.8) * 0.6)), 54px);
+    letter-spacing: -1.5px;
+    white-space: nowrap;
+    line-height: 1;
+    color: var(--u-navy);
+}
+/* Dégradé chiffre par chiffre (--i = rang depuis la droite) : indigo profond → violet → cyan.
+   Pas de background-clip:text (incompatible avec les rouleaux animés) et rien à repeindre. */
+.u-kpi__amount .u-odo__digit { color: color-mix(in oklab, var(--u-navy) min(100%, calc(var(--i) * 13%)), var(--u-blue)); }
+.u-kpi__amount .u-odo__digit:nth-last-child(-n + 2) { color: color-mix(in oklab, var(--u-blue), var(--u-cyan) 40%); }
+.u-kpi__amount .u-odo__sep { color: var(--u-blue); }
+.u-kpi__amount .u-odo__currency { color: var(--u-cyan); opacity: 1; }
+
+
+/* Disposition : en-tête (libellé + tendance) en haut, puis montant à gauche / anneau + légende
+   à droite, alignés en haut ; barres des mois dessous. */
+.u-kpi { display: flex; flex-direction: column; align-items: stretch; padding: 26px 30px 22px; margin-bottom: 0; }
+/* Les barres des mois prennent la hauteur restante : la carte reste pleine même si sa voisine est plus haute. */
+.u-kpi > .u-mbars { flex: 1; display: flex; flex-direction: column; }
+.u-kpi > .u-mbars .u-mbars__plot { flex: 1; min-height: 112px; height: auto; }
+.u-kpi__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 30px; }
+.u-kpi__head .u-trend { margin: 0; }
+.u-kpi__body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--u-space-6); margin-top: 12px; }
+.u-kpi__main { min-width: 0; container-type: inline-size; }
+.u-kpi__amount { margin: 6px 0 4px; }
+
+.u-kpi__facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 16px 0 0; }
+.u-kpi__facts > div { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid rgb(var(--u-brand-rgb) / 0.16); }
+.u-kpi__facts dt { font-size: 11px; color: var(--u-ink-400); white-space: nowrap; }
+.u-kpi__facts dd { margin: 0; font-family: var(--u-font-mono); font-size: 13.5px; font-weight: 800; color: var(--u-ink-900); white-space: nowrap; }
+
+/* Répartition : anneau + légende en colonne (une ligne par type, avec sa barre de part) */
+.u-kpi__split { display: flex; align-items: center; gap: 18px; }
+.u-kpi__split .u-donut { width: 136px; }
+.u-kpi__split .u-donut__center-value { font-size: 16px; }
+.u-kpi__legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; width: 150px; transition: opacity 0.3s ease; }
+.u-kpi__chip {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 7px; row-gap: 5px;
+    padding: 6px 10px 7px 9px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.85);
+    box-shadow: 0 0 0 1px var(--u-line);
+    font-size: 11.5px; color: var(--u-ink-500);
+    cursor: default;
+    transition: transform 0.35s var(--u-ease-spring), box-shadow 0.25s ease, opacity 0.25s ease;
+}
+.u-kpi__chip b { color: var(--u-ink-900); font-size: 11.5px; }
+.u-kpi__chip .u-num { font-family: var(--u-font-mono); font-weight: 800; color: var(--u-accent); }
+.u-kpi__chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-grad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-accent) 18%, transparent); }
+.u-kpi__chip-bar { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: rgb(var(--u-brand-rgb) / 0.08); overflow: hidden; }
+.u-kpi__chip-bar i { display: block; height: 100%; border-radius: inherit; background: var(--u-grad); transform-origin: left; transform: scaleX(var(--w, 0)); transition: transform 0.9s var(--u-ease-spring); }
+.u-kpi__chip:hover, .u-kpi__chip.is-hover, .u-kpi__chip:focus-visible { outline: none; transform: translate3d(-3px, 0, 0); box-shadow: 0 0 0 1.5px var(--u-accent), 0 8px 18px -10px var(--u-accent); }
+.u-kpi__legend.is-dimmed .u-kpi__chip:not(.is-hover) { opacity: 0.45; }
+
+@media (max-width: 640px) {
+    .u-kpi { padding: 22px 18px 18px; }
+    .u-kpi__body { grid-template-columns: 1fr; gap: var(--u-space-5); }
+    .u-kpi__split { justify-content: center; gap: 16px; }
+    .u-kpi__split .u-donut { width: 120px; }
+    .u-kpi__legend { width: auto; flex: 1; max-width: 190px; }
+}

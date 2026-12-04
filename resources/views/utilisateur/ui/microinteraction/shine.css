@@ -1,0 +1,13 @@
+/* Reflet lumineux qui balaie l'élément au survol.
+   Usage : data-u-shine sur le parent + <span class="u-shine" aria-hidden="true"></span> à l'intérieur. */
+[data-u-shine] { position: relative; overflow: hidden; }
+[data-u-shine] > .u-shine {
+    position: absolute; top: 0; left: -150%;
+    width: 60%; height: 100%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
+    transform: skewX(-12deg);
+    transition: left 0.9s var(--u-ease-out);
+    pointer-events: none;
+    z-index: 4;
+}
+[data-u-shine]:hover > .u-shine { left: 150%; }

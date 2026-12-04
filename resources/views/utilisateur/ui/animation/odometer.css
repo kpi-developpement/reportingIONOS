@@ -1,0 +1,26 @@
+/* Compteur à rouleaux : seule la propriété transform des bandes bouge (GPU). */
+.u-odo { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.u-odo__chars { display: inline-flex; align-items: baseline; }
+.u-odo__digit {
+    position: relative;
+    display: inline-block;
+    width: 1ch;
+    height: 1.1em;
+    overflow: hidden;
+    vertical-align: bottom;
+}
+.u-odo__strip {
+    position: absolute; left: 0; top: 0;
+    display: flex; flex-direction: column;
+    width: 100%;
+    transform: translate3d(0, calc(var(--d, 0) * -1.1em), 0);
+    transition: transform 1.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+    transition-delay: calc(var(--i, 0) * 45ms);
+}
+.u-odo__strip > span { display: block; height: 1.1em; text-align: center; }
+.u-odo__sep { display: inline-block; }
+.u-odo__sep.is-space { width: 0.28em; }
+.u-odo__currency { margin-left: 0.12em; font-size: 0.62em; font-weight: 700; opacity: 0.8; }
+
+/* Avant l'apparition (JS actif) : tous les rouleaux sur 0, ils tournent au reveal. */
+.js .u-odo.is-idle .u-odo__strip { transform: translate3d(0, 0, 0); transition: none; }

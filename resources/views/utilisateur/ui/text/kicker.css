@@ -1,0 +1,15 @@
+.u-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: var(--u-radius-pill);
+    background: var(--u-blue-50);
+    border: 1px solid var(--u-blue-100);
+    color: var(--u-blue);
+    font-family: var(--u-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}

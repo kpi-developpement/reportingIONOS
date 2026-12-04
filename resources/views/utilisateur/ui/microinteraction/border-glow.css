@@ -1,0 +1,21 @@
+/* Bordure lumineuse qui tourne autour de la carte au survol. Usage : data-u-border-glow (+ --u-accent). */
+@property --u-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+[data-u-border-glow] { position: relative; }
+[data-u-border-glow] > .u-border-glow {
+    position: absolute; inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--u-angle), transparent 0 55%, var(--u-accent, var(--u-blue-400)) 75%, #fff 80%, var(--u-accent, var(--u-blue-400)) 85%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 3;
+    animation: u-border-spin 3.2s linear infinite;
+    animation-play-state: paused;
+}
+[data-u-border-glow]:hover > .u-border-glow { opacity: 1; animation-play-state: running; }
+@keyframes u-border-spin { to { --u-angle: 360deg; } }

@@ -1,0 +1,16 @@
+/* Reflet « holographique » qui suit la souris sur une carte colorée.
+   Usage : <span class="u-glare" aria-hidden="true"></span> dans un élément data-u-tilt / data-u-spotlight.
+   Le reflet est un calque 2× plus grand déplacé en translate3d → aucun repaint. */
+.u-glare {
+    position: absolute; top: 0; left: 0;
+    width: 200%; height: 200%;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.08) 45%, transparent 70%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: opacity 0.4s ease;
+    z-index: 2;
+}
+:hover > .u-glare, :hover > * > .u-glare { opacity: 1; }

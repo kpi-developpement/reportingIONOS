@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Point d'entrée CSS de l'interface utilisateur (compilé par Vite).
+   Un fichier = un élément. Pour ajouter un composant : créer son .css à côté
+   de son .blade.php puis l'importer ici.
+   ========================================================================== */
+
+/* Thème */
+@import './ui/theme/tokens.css';
+@import './ui/theme/base.css';
+
+/* UI — animations */
+@import './ui/animation/backdrop.css';
+@import './ui/animation/reveal.css';
+@import './ui/animation/word-reveal.css';
+@import './ui/animation/scroll-progress.css';
+@import './ui/animation/page-transition.css';
+@import './ui/animation/orb.css';
+@import './ui/animation/odometer.css';
+
+/* UI — micro-interactions */
+@import './ui/microinteraction/ripple.css';
+@import './ui/microinteraction/spotlight.css';
+@import './ui/microinteraction/live-dot.css';
+@import './ui/microinteraction/press.css';
+@import './ui/microinteraction/fill-hover.css';
+@import './ui/microinteraction/border-glow.css';
+@import './ui/microinteraction/shine.css';
+@import './ui/microinteraction/cursor.css';
+@import './ui/microinteraction/glare.css';
+
+/* UI — textes */
+@import './ui/text/page-title.css';
+@import './ui/text/section-title.css';
+@import './ui/text/kicker.css';
+@import './ui/text/badge.css';
+@import './ui/text/money.css';
+@import './ui/text/trend.css';
+
+/* Composants */
+@import './components/layout/band.css';
+@import './components/navigation/brand.css';
+@import './components/navigation/clock.css';
+@import './components/navigation/user-menu.css';
+@import './components/navigation/topbar.css';
+@import './components/feedback/alert.css';
+@import './components/card/card.css';
+@import './components/card/stat-card.css';
+@import './components/card/societe-card.css';
+@import './components/card/total-card.css';
+@import './components/card/quality-card.css';
+@import './components/card/summary-band.css';
+@import './components/card/insight-card.css';
+@import './components/chart/sparkline.css';
+@import './components/chart/donut.css';
+@import './components/chart/month-bars.css';
+@import './components/chart/mini-area.css';
+@import './components/chart/year-pulse.css';
+@import './components/chart/heatmap.css';
+@import './components/chart/evolution-chart.css';
+@import './components/input/segmented.css';
+@import './components/input/select.css';
+@import './components/input/period-picker.css';
+
+/* Pages */
+@import './pages/hero.css';
+@import './pages/dashboard.css';
+@import './pages/login.css';
+
+/* Toujours en dernier */
+@import './ui/animation/reduced-motion.css';

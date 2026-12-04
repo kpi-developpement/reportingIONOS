@@ -1,0 +1,31 @@
+.u-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: var(--u-radius-pill);
+    font-size: var(--u-text-xs);
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.u-badge--neutral { background: var(--u-surface); border-color: var(--u-line); color: var(--u-ink-700); }
+.u-badge--success { background: var(--u-success-soft); border-color: #a7f3d0; color: var(--u-success); font-family: var(--u-font-mono); font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+.u-badge--muted { background: #f1f5f9; border-color: var(--u-line-strong); color: var(--u-ink-400); font-family: var(--u-font-mono); font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+.u-badge--kyntus { color: #fff; background: linear-gradient(135deg, var(--u-kyntus-1), var(--u-kyntus-2)); box-shadow: 0 6px 16px -6px var(--u-kyntus-1); }
+.u-badge--tesseo { color: #fff; background: linear-gradient(135deg, var(--u-tesseo-1), var(--u-tesseo-2)); box-shadow: 0 6px 16px -6px var(--u-tesseo-1); }
+
+/* Pastille de type sur fond sombre (RACC / SAV / PRESTA). */
+.u-badge--type {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #e2ecff;
+    letter-spacing: 0.8px;
+    font-weight: 800;
+}
+.u-badge__dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--u-accent, var(--u-racc));
+    box-shadow: 0 0 10px var(--u-accent, var(--u-racc));
+}

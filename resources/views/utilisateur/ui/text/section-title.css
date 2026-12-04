@@ -1,0 +1,60 @@
+.u-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--u-space-4);
+    margin: var(--u-space-10) var(--u-space-1) var(--u-space-5);
+}
+.u-section-title__text {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin: 0; flex: none;
+    font-family: var(--u-font-display);
+    font-size: var(--u-text-lg);
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: var(--u-ink-900);
+}
+.u-section-title__index {
+    font-family: var(--u-font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--u-blue);
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--u-blue-50);
+    border: 1px solid var(--u-blue-100);
+}
+.u-section-title__text i {
+    display: grid; place-items: center;
+    width: 30px; height: 30px;
+    border-radius: var(--u-radius-sm);
+    background: linear-gradient(135deg, var(--u-navy), var(--u-blue));
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 6px 14px -6px rgb(var(--u-brand-rgb) / 0.6);
+    transition: transform 0.5s var(--u-ease-spring);
+}
+.u-section-title:hover .u-section-title__text i { transform: rotate(-12deg) scale(1.12); }
+
+/* Trait qui se déploie quand la section apparaît (et s'allonge au survol). */
+.u-section-title__line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--u-line-strong), transparent);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1s var(--u-ease-out) 0.2s, background 0.4s ease;
+}
+.u-section-title.is-visible .u-section-title__line,
+.u-rise.u-section-title .u-section-title__line { transform: scaleX(1); }
+.u-section-title:hover .u-section-title__line { background: linear-gradient(90deg, var(--u-blue), transparent); }
+
+.u-section-title__hint {
+    flex: none;
+    font-family: var(--u-font-mono);
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--u-ink-400);
+}
+@media (max-width: 640px) { .u-section-title__hint, .u-section-title__line { display: none; } }

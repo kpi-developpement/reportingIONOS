@@ -1,0 +1,3 @@
+.u-money { white-space: nowrap; }
+.u-money__currency { margin-left: 3px; font-size: 0.72em; font-weight: 700; opacity: 0.75; }
+.u-money--empty { opacity: 0.55; }

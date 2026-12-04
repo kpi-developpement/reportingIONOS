@@ -1,0 +1,192 @@
+/* ==========================================================================
+   DESIGN TOKENS — interface utilisateur
+   Toute la charte est ici : couleurs, typo, rayons, ombres, mouvements.
+   Changer une valeur ici = changer tout le design utilisateur.
+   ========================================================================== */
+:root {
+    /* --- Typographie --- */
+    --u-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --u-font-display: 'Manrope', 'Inter', sans-serif;
+    --u-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --u-text-xs: 11px;
+    --u-text-sm: 12.5px;
+    --u-text-md: 14px;
+    --u-text-lg: 16px;
+    --u-text-xl: 20px;
+    --u-text-2xl: clamp(24px, 2.4vw, 30px);
+    --u-text-3xl: clamp(28px, 3.4vw, 40px);
+
+    /* --- Surfaces claires --- */
+    --u-bg: #f2f6fd;
+    --u-bg-top: #fafcff;
+    --u-surface: #ffffff;
+    --u-surface-muted: #f5f8fe;
+    --u-line: #e1e8f5;
+    --u-line-strong: #cdd8ee;
+
+    /* --- Encre --- */
+    --u-ink-900: #0b1530;
+    --u-ink-700: #34415f;
+    --u-ink-500: #64708f;
+    --u-ink-400: #909ab5;
+
+    /* --- Marque : BLEU électrique → cyan (accueil + Kyntus). Tesseo passe au VERT (bas du fichier).
+           Tous les composants lisent ces variables : changer de teinte = changer tout le thème. --- */
+    --u-brand-rgb: 37 99 235;        /* blue-600, pour rgb(var(--u-brand-rgb) / α) */
+    --u-brand-2-rgb: 59 130 246;     /* blue-500 */
+    --u-brand-light-rgb: 147 197 253;/* blue-300 : traits clairs sur fond sombre */
+    --u-brand-3: #0ea5e9;            /* 2e accent des dégradés (sky-500) */
+    --u-brand-light: #93c5fd;        /* remplissages clairs */
+    --u-brand-pale: #bfdbfe;         /* texte clair sur fond sombre */
+    --u-violet: #8b5cf6;
+    --u-cyan: #06b6d4;
+    --u-pink: #ec4899;
+    --u-grad-brand: linear-gradient(135deg, #0b1f4d 0%, #1d4ed8 45%, #2563eb 70%, #06b6d4 120%);
+    --u-grad-brand-soft: linear-gradient(135deg, #eff6ff 0%, #e8f1ff 50%, #e6fbff 100%);
+    --u-navy: #0b1f4d;
+    --u-blue: #2563eb;
+    --u-blue-400: #60a5fa;
+    --u-blue-100: #dbeafe;
+    --u-blue-50: #eff6ff;
+
+    /* --- Surfaces sombres (cartes KPI / courbe) --- */
+    --u-dark-1: #0f2456;
+    --u-dark-2: #0a1838;
+    --u-dark-3: #050d22;
+    --u-dark-3-rgb: 5 13 34;
+    --u-dark-ink: #f1f6ff;
+    --u-dark-ink-soft: #b6c7ec;
+    --u-dark-ink-muted: #8a9dc8;
+    --u-dark-line: rgba(148, 170, 210, 0.16);
+
+    /* --- États --- */
+    --u-success: #059669;
+    --u-success-soft: #ecfdf5;
+    --u-danger: #e11d48;
+    --u-danger-soft: #fff1f2;
+    --u-warning: #f59e0b;
+
+    /* --- Catégories d'export (utilisées par cartes, courbes, tags) --- */
+    --u-racc: #6366f1;
+    --u-sav: #f97316;
+    --u-presta: #10b981;
+    --u-chart: #22d3ee;
+    --u-racc-2: #3b82f6;
+    --u-sav-2: #f43f5e;
+    --u-presta-2: #06b6d4;
+    --u-grad-racc: linear-gradient(140deg, #312e81 0%, #4f46e5 40%, #6366f1 70%, #38bdf8 130%);
+    --u-grad-sav: linear-gradient(140deg, #9a3412 0%, #ea580c 35%, #f97316 60%, #f43f5e 120%);
+    --u-grad-presta: linear-gradient(140deg, #064e3b 0%, #047857 35%, #10b981 65%, #06b6d4 120%);
+
+    /* --- Sociétés --- */
+    --u-kyntus-1: #1d4ed8;
+    --u-kyntus-2: #3b82f6;
+    --u-kyntus-soft: #eff6ff;
+    --u-tesseo-1: #047857;
+    --u-tesseo-2: #06b6d4;
+    --u-tesseo-soft: #ecfdf9;
+    /* Bandeau d'en-tête du dashboard, une ambiance par société */
+    --u-band-kyntus:
+        radial-gradient(90% 120% at 88% -10%, rgb(59 130 246 / 0.95) 0%, transparent 60%),
+        radial-gradient(60% 90% at 0% 110%, rgb(6 182 212 / 0.38) 0%, transparent 60%),
+        linear-gradient(135deg, #040c26 0%, #0b1f4d 30%, #1e3a8a 65%, #1d4ed8 100%);
+    --u-band-tesseo:
+        radial-gradient(90% 120% at 88% -10%, rgb(16 185 129 / 0.85) 0%, transparent 60%),
+        radial-gradient(60% 90% at 0% 110%, rgb(6 182 212 / 0.4) 0%, transparent 60%),
+        linear-gradient(135deg, #021a14 0%, #022c22 30%, #064e3b 65%, #047857 100%);
+
+    /* Page de connexion : les deux sociétés, du bleu (Kyntus) vers le vert (Tesseo) */
+    --u-band-login:
+        radial-gradient(70% 80% at 100% 100%, rgb(16 185 129 / 0.6) 0%, transparent 62%),
+        radial-gradient(90% 110% at 80% -10%, rgb(59 130 246 / 0.9) 0%, transparent 60%),
+        radial-gradient(50% 70% at 0% 100%, rgb(6 182 212 / 0.3) 0%, transparent 60%),
+        linear-gradient(140deg, #040c26 0%, #0b1f4d 35%, #1e3a8a 70%, #065f46 115%);
+
+    /* Teinte du fond animé + grille (changée par <html data-tint="…">) */
+    --u-tint-1-rgb: 37 99 235;
+    --u-tint-2-rgb: 6 182 212;
+    --u-tint-3-rgb: 59 130 246;
+    --u-grid: 56px;               /* taille d'une case de la grille du fond */
+
+    /* --- Espacements (base 4) --- */
+    --u-space-1: 4px;
+    --u-space-2: 8px;
+    --u-space-3: 12px;
+    --u-space-4: 16px;
+    --u-space-5: 20px;
+    --u-space-6: 24px;
+    --u-space-8: 32px;
+    --u-space-10: 40px;
+
+    /* --- Rayons --- */
+    --u-radius-sm: 8px;
+    --u-radius-md: 12px;
+    --u-radius-lg: 18px;
+    --u-radius-xl: 22px;
+    --u-radius-pill: 999px;
+
+    /* --- Ombres --- */
+    --u-shadow-sm: 0 4px 12px -6px rgba(15, 42, 102, 0.18);
+    --u-shadow-md: 0 12px 32px -18px rgba(15, 42, 102, 0.28);
+    --u-shadow-lg: 0 28px 56px -24px rgba(15, 42, 102, 0.38);
+    --u-shadow-dark: 0 22px 46px rgba(6, 15, 42, 0.22), 0 6px 16px rgba(6, 15, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --u-focus-ring: 0 0 0 3px rgb(var(--u-brand-rgb) / 0.35);
+    --u-shadow-brand: 0 30px 60px -30px rgb(var(--u-brand-rgb) / 0.45);
+
+    /* --- Mouvement --- */
+    --u-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --u-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    --u-ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+    --u-dur-fast: 150ms;
+    --u-dur-base: 240ms;
+    --u-dur-slow: 600ms;
+
+    /* --- Mise en page --- */
+    --u-container: 1280px;
+}
+
+/* ==========================================================================
+   Ambiance par société — posée sur <html data-tint="…"> (layout) : comme :root et ce bloc
+   visent le même élément, les variables dérivées (--u-focus-ring…) suivent aussi la teinte.
+   Kyntus = valeurs par défaut (bleu). Tesseo = vert dominant.
+   ========================================================================== */
+[data-tint="tesseo"] {
+    --u-bg: #f0faf6;
+    --u-bg-top: #f8fffc;
+    --u-surface-muted: #f2fbf7;
+    --u-line: #d9efe5;
+    --u-line-strong: #c0e1d2;
+    --u-ink-900: #08201a;
+    --u-ink-700: #2f4a42;
+    --u-ink-500: #5f7a71;
+    --u-ink-400: #8ca69d;
+
+    --u-brand-rgb: 5 150 105;        /* emerald-600 */
+    --u-brand-2-rgb: 16 185 129;     /* emerald-500 */
+    --u-brand-light-rgb: 110 231 183;/* emerald-300 */
+    --u-brand-3: #14b8a6;            /* teal-500 */
+    --u-brand-light: #6ee7b7;
+    --u-brand-pale: #a7f3d0;
+    --u-cyan: #2dd4bf;
+    --u-grad-brand: linear-gradient(135deg, #022c22 0%, #047857 45%, #059669 70%, #2dd4bf 120%);
+    --u-grad-brand-soft: linear-gradient(135deg, #ecfdf5 0%, #e7faf2 50%, #e6fbf9 100%);
+    --u-navy: #022c22;
+    --u-blue: #059669;
+    --u-blue-400: #34d399;
+    --u-blue-100: #d1fae5;
+    --u-blue-50: #ecfdf5;
+
+    --u-dark-1: #064034;
+    --u-dark-2: #032a21;
+    --u-dark-3: #021712;
+    --u-dark-3-rgb: 2 23 18;
+    --u-dark-ink: #effff8;
+    --u-dark-ink-soft: #b0e2d0;
+    --u-dark-ink-muted: #80bba6;
+    --u-dark-line: rgba(134, 210, 180, 0.16);
+
+    --u-tint-1-rgb: 16 185 129;
+    --u-tint-2-rgb: 45 212 191;
+    --u-tint-3-rgb: 52 211 153;
+}

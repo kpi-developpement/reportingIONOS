@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Barre de navigation « verre » flottante.
+   Perf : seul l'indicateur (transform) et l'ombre au scroll (opacity) s'animent.
+   ========================================================================== */
+.u-topbar-wrap {
+    position: sticky; top: 0; z-index: 50;
+    width: 100%; max-width: var(--u-container);
+    margin: 0 auto;
+    padding: var(--u-space-3) var(--u-space-6) 0;
+}
+
+.u-topbar {
+    position: relative;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--u-space-4);
+    min-height: 66px;
+    margin: var(--u-space-2) 0 var(--u-space-6);
+    padding: 10px 12px 10px 14px;
+    border-radius: 22px;
+    /* Verre « givré » sans backdrop-filter : un flou d'arrière-plan serait recalculé à chaque frame
+       au-dessus du fond animé. Un blanc nacré presque opaque donne le même rendu pour ~0 coût. */
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.95)),
+        linear-gradient(90deg, rgb(var(--u-brand-rgb) / 0.08), rgb(6 182 212 / 0.06));
+    border: 1px solid rgb(255 255 255 / 0.85);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 0 0 1px rgb(var(--u-brand-rgb) / 0.06), 0 14px 34px -20px rgb(14 19 48 / 0.3);
+    isolation: isolate;
+}
+/* Ombre renforcée quand on a scrollé : calque séparé, on n'anime que son opacité. */
+.u-topbar::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 22px 46px -18px rgb(14 19 48 / 0.35);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+.u-topbar.is-scrolled::after { opacity: 1; }
+
+/* Filet lumineux qui parcourt le bas de la barre */
+.u-topbar__beam {
+    position: absolute; left: 24px; right: 24px; bottom: -1px; height: 2px;
+    overflow: hidden; border-radius: 2px;
+    pointer-events: none;
+}
+.u-topbar__beam::before {
+    content: ""; position: absolute; top: 0; left: 0;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgb(var(--u-brand-2-rgb)), var(--u-cyan), transparent);
+    will-change: transform;
+    animation: u-topbar-beam 6s var(--u-ease-std) infinite;
+}
+@keyframes u-topbar-beam { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+
+/* --- Onglets --- */
+.u-topbar__nav {
+    position: relative;
+    display: flex; align-items: center; gap: 2px;
+    padding: 5px;
+    border-radius: 16px;
+    background: rgb(var(--u-brand-rgb) / 0.05);
+    border: 1px solid rgb(var(--u-brand-rgb) / 0.08);
+}
+.u-topbar__indicator {
+    position: absolute; top: 5px; left: 0;
+    height: calc(100% - 10px);
+    width: var(--w, 0);
+    border-radius: 12px;
+    background: var(--u-grad-brand);
+    box-shadow: 0 10px 22px -10px rgb(var(--u-brand-rgb) / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.3);
+    transform: translate3d(var(--x, 0), 0, 0);
+    opacity: var(--o, 0);
+    will-change: transform, width;
+    transition: transform 0.5s var(--u-ease-spring), width 0.5s var(--u-ease-spring), opacity 0.3s ease;
+}
+.u-topbar__link {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 16px 7px 8px;
+    border-radius: 12px;
+    font-size: 13.5px; font-weight: 700;
+    color: var(--u-ink-700);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+.u-topbar__icon {
+    display: grid; place-items: center;
+    width: 28px; height: 28px;
+    border-radius: 9px;
+    font-size: 12px;
+    background: #fff;
+    color: var(--u-blue);
+    box-shadow: 0 2px 6px -2px rgb(14 19 48 / 0.15);
+    transition: transform 0.45s var(--u-ease-spring), background-color 0.3s ease, color 0.3s ease;
+}
+.u-topbar__link--tesseo .u-topbar__icon { color: var(--u-tesseo-1); }
+.u-topbar__link:hover .u-topbar__icon { transform: translateY(-2px) rotate(-8deg) scale(1.1); }
+/* Lien sous la pastille : texte blanc, icône en verre */
+.u-topbar__link.is-under { color: #fff; }
+.u-topbar__link.is-under .u-topbar__icon { background: rgb(255 255 255 / 0.18); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+
+/* --- Droite --- */
+.u-topbar__right { display: flex; align-items: center; gap: var(--u-space-3); flex: none; }
+
+/* --- Mobile : onglets en dock flottant en bas --- */
+@media (max-width: 760px) {
+    .u-topbar-wrap { padding: var(--u-space-2) var(--u-space-3) 0; }
+    /* Rappel : pas de backdrop-filter / transform sur .u-topbar, sinon le dock fixe du bas casse. */
+    .u-topbar { min-height: 58px; margin-bottom: var(--u-space-5); }
+    .u-topbar__nav {
+        position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 60;
+        background: rgb(255 255 255 / 0.96);
+        border: 1px solid rgb(255 255 255 / 0.9);
+        box-shadow: 0 18px 40px -14px rgb(14 19 48 / 0.4);
+        border-radius: 20px;
+    }
+    .u-topbar__link { flex-direction: column; gap: 3px; padding: 6px 14px; font-size: 10.5px; }
+    .u-topbar__icon { box-shadow: none; background: transparent; }
+    .u-body { padding-bottom: 90px; }
+}

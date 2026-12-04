@@ -1,0 +1,46 @@
+/* Bases partagées par toutes les cartes : surface claire (.u-card) et sombre (.u-card--dark).
+   Les couleurs par type (RACC / SAV / PRESTA) sont posées ici via data-type. */
+.u-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--u-surface);
+    border: 1px solid var(--u-line);
+    border-radius: var(--u-radius-xl);
+    box-shadow: var(--u-shadow-md);
+}
+
+.u-card--dark {
+    color: var(--u-dark-ink);
+    background:
+        radial-gradient(120% 80% at 15% 0%, rgb(var(--u-brand-rgb) / 0.22), transparent 55%),
+        linear-gradient(165deg, var(--u-dark-1) 0%, var(--u-dark-2) 55%, var(--u-dark-3) 100%);
+    border-color: rgb(var(--u-brand-light-rgb) / 0.16);
+    box-shadow: var(--u-shadow-dark);
+    transition:
+        transform 0.38s var(--u-ease-spring),
+        box-shadow 0.38s var(--u-ease-spring),
+        border-color 0.3s ease;
+}
+/* Liseré lumineux qui défile : bande 2× plus large translatée (transform → pas de repeint). */
+.u-card--dark::before {
+    content: "";
+    position: absolute; top: 0; left: 0;
+    width: 200%; height: 3px;
+    background: linear-gradient(90deg,
+        transparent 2.5%, var(--u-accent) 25%, var(--u-blue-400) 40%, transparent 47.5%,
+        transparent 52.5%, var(--u-accent) 75%, var(--u-blue-400) 90%, transparent 97.5%);
+    animation: u-line-flow 5s linear infinite;
+    z-index: 1;
+}
+.u-card--dark:hover {
+    border-color: rgb(var(--u-brand-light-rgb) / 0.36);
+    box-shadow: 0 28px 60px rgba(6, 15, 42, 0.3), 0 0 28px var(--u-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.u-card--dark > * { position: relative; z-index: 1; }
+
+[data-type="RACC"]   { --u-accent: var(--u-racc);   --u-accent-2: var(--u-racc-2);   --u-grad: var(--u-grad-racc);   --u-glow: rgb(99 102 241 / 0.28); }
+[data-type="SAV"]    { --u-accent: var(--u-sav);    --u-accent-2: var(--u-sav-2);    --u-grad: var(--u-grad-sav);    --u-glow: rgb(249 115 22 / 0.26); }
+[data-type="PRESTA"] { --u-accent: var(--u-presta); --u-accent-2: var(--u-presta-2); --u-grad: var(--u-grad-presta); --u-glow: rgb(16 185 129 / 0.26); }
+[data-type="CHART"]  { --u-accent: var(--u-chart);  --u-glow: rgb(34 211 238 / 0.14); }
+
+@keyframes u-line-flow { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
