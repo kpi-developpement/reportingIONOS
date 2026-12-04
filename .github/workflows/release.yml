@@ -1,0 +1,58 @@
+# Construit le paquet prêt à héberger (vendor + assets compilés) à chaque push sur main
+# et le publie dans GitHub → Releases → « latest » → reporting-ionos.zip.
+name: Paquet IONOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Tests
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+          DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test
+
+      - name: Paquet de production
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          rm -f .env
+          php artisan view:clear
+          mkdir -p dist
+          zip -rq dist/reporting-ionos.zip . \
+            -x '.git/*' '.github/*' 'node_modules/*' 'tests/*' 'dist/*' \
+               'storage/logs/*.log' 'vendor/*/*/.git/*' 'storage/framework/views/*.php' 'storage/framework/sessions/*' \
+               'storage/framework/cache/data/*' 'database/*.sqlite' '.env' 'phpunit.xml'
+
+      - name: Publier la release « latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest dist/reporting-ionos.zip \
+            --title "Paquet IONOS ($(date -u +'%Y-%m-%d %H:%M') UTC)" \
+            --notes "Paquet prêt à héberger (commit ${GITHUB_SHA::7}). Voir README.md → Mise en ligne sur IONOS." \
+            --latest

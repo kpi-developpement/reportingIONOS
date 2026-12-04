@@ -8,39 +8,124 @@ Ce qu'elle ne contient **pas** : administration, import de fichiers, suivi mensu
 (`export_rows`), fichiers importés.
 
 ```
- Serveur interne (10.10.10.25)                       IONOS
- ┌──────────────────────────────┐                   ┌──────────────────────────────┐
- │ Application complète          │  script (sortant) │ Cette application             │
- │ export_batches, users, …      │ ────────────────► │ export_batches, users (copie) │
- └──────────────────────────────┘                   └──────────────────────────────┘
+ Serveur interne (10.10.10.25)                         IONOS
+ ┌──────────────────────────────┐   HTTPS (sortant)   ┌──────────────────────────────┐
+ │ Application complète          │ ──────────────────► │ Cette application             │
+ │ après chaque import / CQ /    │  POST /api/sync     │ copie dans MySQL :            │
+ │ MT facturé / compte modifié   │  signé (HMAC)       │ export_batches, users         │
+ └──────────────────────────────┘                     └──────────────────────────────┘
 ```
 
-Le serveur interne n'est pas joignable depuis IONOS : c'est donc **le serveur interne qui envoie**
-les données (script lancé en arrière-plan). Cette application ne fait que lire sa base.
+IONOS ne peut pas joindre le serveur interne : c'est **le serveur interne qui envoie** les données.
+Cette application les reçoit sur `/api/sync`, les enregistre dans sa base MySQL, puis les affiche.
 
-## Tables remplies par le script
+---
 
-| Table | Contenu | Clé |
-|---|---|---|
-| `export_batches` | totaux de chaque export (copie de `export_batches` interne, **sans** `stored_path` ni `imported_by`) | `id` (même id que l'interne) |
-| `users` | comptes (copie de `users` interne, mot de passe **déjà hashé**) | `id` (même id que l'interne) |
+## Mise en ligne sur IONOS (pas à pas)
 
-Colonnes de `export_batches` : `id, societe, type, original_filename, row_count, total, total_brut,
-materiel, cq, mt_facture, period_totals, created_at, updated_at`.
+### 1. Télécharger le paquet
 
-Colonnes de `users` : `id, name, email, password, role, is_active, can_kyntus, can_tesseo,
-created_at, updated_at`.
+GitHub → ce dépôt → **Releases** → **latest** → télécharger **`reporting-ionos.zip`**.
+Le paquet est prêt : librairies PHP (`vendor/`) et styles compilés (`public/build/`) sont inclus,
+pas besoin de Composer ni de Node sur IONOS. Il est reconstruit automatiquement à chaque push sur `main`.
 
-Règles pour le script :
-- **Upsert par `id`** (insérer ou mettre à jour) : relancer le script ne crée jamais de doublon.
-- Supprimer côté IONOS les `id` qui n'existent plus côté interne (export ou compte supprimé).
-- Copier `password` tel quel (hash bcrypt) : ne jamais l'envoyer en clair.
-- `period_totals` est copié tel quel (JSON `{"2026-11": {"total": …, "total_brut": …}}`).
+### 2. Créer la base MySQL
 
-Les autres tables (`sessions`, `cache`, `jobs`, `migrations`…) appartiennent à cette application :
-le script n'y touche pas.
+IONOS → **Hébergement** → **Bases de données** → **Créer une base MySQL** (MySQL 8).
+Noter : hôte, nom de la base, utilisateur, mot de passe.
 
-## Installation locale
+### 3. Importer la structure
+
+IONOS → la base → **phpMyAdmin** → onglet **Importer** → choisir **`database/ionos.sql`**
+(dans le zip) → **Exécuter**. Les tables sont créées vides.
+
+### 4. Envoyer les fichiers
+
+Dézipper sur votre PC, puis envoyer **tout le contenu** par SFTP (ou le gestionnaire de fichiers
+IONOS) dans un dossier, par exemple `/reporting`.
+
+### 5. Créer le fichier `.env`
+
+Dans `/reporting`, copier `.env.example` en **`.env`** et remplir :
+
+| Variable | Valeur |
+|---|---|
+| `APP_KEY` | une clé : `php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"` |
+| `APP_URL` | l'adresse du site, ex. `https://reporting.mondomaine.fr` |
+| `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | ceux de l'étape 2 |
+| `SYNC_SECRET` | un secret : `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` — **le même** sera mis sur le serveur interne |
+
+(Les deux commandes `php -r` se lancent sur n'importe quel PC ou serveur qui a PHP.)
+
+### 6. Brancher le domaine
+
+IONOS → **Domaines** → le domaine (ou sous-domaine) → **Destination** → dossier
+**`/reporting/public`**. Activer le **certificat SSL** (HTTPS obligatoire).
+Si le domaine ne peut pointer que sur `/reporting`, le fichier `.htaccess` à la racine redirige déjà
+vers `public/`.
+
+IONOS → **PHP** : choisir **PHP 8.2 ou plus**.
+
+### 7. Vérifier
+
+- `https://…/up` → page verte « Application up ».
+- `https://…/login` → page de connexion (aucun compte tant que la première synchronisation n'a pas eu lieu).
+
+### 8. Côté serveur interne (application `reporting`)
+
+Ajouter dans l'environnement de l'application interne :
+
+```
+IONOS_SYNC_URL=https://reporting.mondomaine.fr
+IONOS_SYNC_SECRET=<la même valeur que SYNC_SECRET>
+```
+
+Puis lancer une première synchronisation complète :
+
+```bash
+docker compose exec app php artisan ionos:sync
+```
+
+Réponse attendue : `IONOS à jour : N export(s), N compte(s).`
+Ensuite c'est automatique : chaque import, chaque « Enregistrer » (CQ / MT facturé) et chaque
+modification de compte envoie la mise à jour.
+
+### Mettre à jour le site plus tard
+
+Télécharger le nouveau `reporting-ionos.zip` et remplacer les fichiers **sauf `.env`**.
+Si la mise à jour change la structure de la base, lancer `php artisan migrate --force` (accès SSH
+IONOS) ; sans SSH, réimporter `database/ionos.sql` dans phpMyAdmin (il ne crée que les tables manquantes).
+
+---
+
+## Synchronisation (contrat)
+
+`POST /api/sync` — corps JSON :
+
+```json
+{
+  "export_batches": [ { "id": 1, "societe": "kyntus", "type": "RACC", "original_filename": "…",
+                        "row_count": 0, "total": "0.00", "total_brut": "0.00", "materiel": null,
+                        "cq": "100.00", "mt_facture": null, "period_totals": "{\"2026-11\":{…}}",
+                        "created_at": "…", "updated_at": "…" } ],
+  "users": [ { "id": 1, "name": "…", "email": "…", "password": "$2y$…", "role": "viewer",
+               "is_active": true, "can_kyntus": true, "can_tesseo": false,
+               "created_at": "…", "updated_at": "…" } ]
+}
+```
+
+En-têtes : `X-Sync-Timestamp` (timestamp Unix) et
+`X-Sync-Signature = hash_hmac('sha256', "{timestamp}.{corps brut}", SYNC_SECRET)`.
+Une requête plus vieille de 5 minutes ou mal signée est refusée (401).
+
+Règles :
+- l'envoi contient **toutes** les lignes : IONOS insère / met à jour par `id` et **supprime** les `id`
+  absents — la base IONOS est une copie exacte. Renvoyer deux fois ne change rien ;
+- tout se fait dans une transaction : soit tout passe, soit rien ne change ;
+- `users` ne peut pas être vide (protection contre un envoi qui supprimerait tous les comptes) ;
+- les mots de passe arrivent déjà hashés (bcrypt) : jamais en clair.
+
+## Développement local
 
 ```bash
 composer install
@@ -50,21 +135,5 @@ php artisan migrate
 php artisan db:seed     # compte de test : utilisateur@reporting.local / User@2026
 npm install && npm run build
 php artisan serve
-```
-
-## Mise en ligne sur IONOS
-
-1. Créer la base MySQL dans IONOS et remplir `DB_*` dans `.env` (avec `APP_KEY`, `APP_URL`).
-2. `composer install --no-dev --optimize-autoloader`
-3. `npm ci && npm run build` (en local si l'hébergement n'a pas Node), puis envoyer `public/build/`.
-4. `php artisan migrate --force`
-5. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-6. Le domaine doit pointer sur le dossier **`public/`**.
-
-Ne pas lancer `db:seed` en production : les comptes viennent du serveur interne.
-
-## Tests
-
-```bash
 php artisan test
 ```

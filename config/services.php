@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Synchronisation depuis l'application interne : même secret des deux côtés.
+    'sync' => [
+        'secret' => env('SYNC_SECRET'),
+        // Écart maximum (secondes) entre l'horloge de l'envoi et celle d'IONOS.
+        'max_skew' => (int) env('SYNC_MAX_SKEW', 300),
+    ],
+
 ];

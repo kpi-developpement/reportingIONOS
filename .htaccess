@@ -1,0 +1,7 @@
+# Si le domaine IONOS pointe sur ce dossier (et pas sur public/), tout est servi depuis public/.
+# Les fichiers sensibles (.env, storage, vendor…) restent ainsi inaccessibles.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [L]
+    RewriteRule ^((?!public/).*)$ public/$1 [L,NC]
+</IfModule>
