@@ -16,6 +16,7 @@ final class DashboardService
         private readonly ChartDataBuilder $charts,
         private readonly PeriodBuilder $periods,
         private readonly QualityCalculator $quality,
+        private readonly ValidationBuilder $validation,
     ) {
     }
 
@@ -51,6 +52,7 @@ final class DashboardService
         }
 
         $years = array_keys($chart);
+        $validation = $this->validation->build($societe, (int) $years[0]);
 
         // Total net de chaque mois (tous types) pour l'année affichée par défaut : barres des mois.
         $monthTotals = [];
@@ -71,6 +73,7 @@ final class DashboardService
             'periodOptions' => $periods['options'],
             'chartYears' => $years,
             'defaultYear' => $years[0],
+            'validation' => $validation,
             // Payload JSON lu par les composants JS (cartes, sparklines, courbe).
             'clientData' => [
                 'societeLabel' => Societes::label($societe),
@@ -79,6 +82,7 @@ final class DashboardService
                 'chart' => $chart,
                 'defaultYear' => $years[0],
                 'initialPeriod' => ['key' => $initialKey, 'label' => $initialLabel],
+                'validation' => $validation,
             ],
         ];
     }

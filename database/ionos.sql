@@ -125,6 +125,25 @@ CREATE TABLE IF NOT EXISTS `sessions` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `suivi_validations` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `societe` varchar(20) NOT NULL,
+  `type` varchar(20) NOT NULL,
+  `annee` smallint(5) unsigned NOT NULL,
+  `mois` tinyint(3) unsigned NOT NULL,
+  `mt_attachement` decimal(15,2) DEFAULT NULL,
+  `montant_facture` decimal(15,2) DEFAULT NULL,
+  `delta_vf` decimal(15,2) DEFAULT NULL,
+  `delta_lie` decimal(15,2) DEFAULT NULL,
+  `delta_wsf` decimal(15,2) DEFAULT NULL,
+  `mt_valide_vf` decimal(15,2) DEFAULT NULL,
+  `etat` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `suivi_validations_societe_annee_index` (`societe`,`annee`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE IF NOT EXISTS `users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
@@ -147,6 +166,7 @@ INSERT IGNORE INTO `migrations` VALUES
 (1,'0001_01_01_000000_create_users_table',1),
 (2,'0001_01_01_000001_create_cache_table',1),
 (3,'0001_01_01_000002_create_jobs_table',1),
-(4,'2026_12_04_000000_create_export_batches_table',1);
+(4,'2026_12_04_000000_create_export_batches_table',1),
+(5,'2026_12_07_000000_create_suivi_validations_table',1);
 
 SET FOREIGN_KEY_CHECKS = 1;

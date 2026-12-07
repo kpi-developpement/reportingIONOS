@@ -12,7 +12,8 @@ Ce qu'elle ne contient **pas** : administration, import de fichiers, suivi mensu
  ┌──────────────────────────────┐   HTTPS (sortant)   ┌──────────────────────────────┐
  │ Application complète          │ ──────────────────► │ Cette application             │
  │ après chaque import / CQ /    │  POST /api/sync     │ copie dans MySQL :            │
- │ MT facturé / compte modifié   │  signé (HMAC)       │ export_batches, users         │
+ │ MT facturé / suivi / compte   │  signé (HMAC)       │ export_batches, users,        │
+ │                               │                     │ suivi_validations             │
  └──────────────────────────────┘                     └──────────────────────────────┘
 ```
 
@@ -92,6 +93,10 @@ modification de compte envoie la mise à jour.
 
 ### Mettre à jour le site plus tard
 
+> Mise à jour « MT validé VF » : réimporter `database/ionos.sql` dans phpMyAdmin (ajoute seulement la
+> table `suivi_validations`, ne touche pas aux données), puis relancer `php artisan ionos:sync` côté interne.
+
+
 Télécharger le nouveau `reporting-ionos.zip` et remplacer les fichiers **sauf `.env`**.
 Si la mise à jour change la structure de la base, lancer `php artisan migrate --force` (accès SSH
 IONOS) ; sans SSH, réimporter `database/ionos.sql` dans phpMyAdmin (il ne crée que les tables manquantes).
@@ -108,6 +113,9 @@ IONOS) ; sans SSH, réimporter `database/ionos.sql` dans phpMyAdmin (il ne crée
                         "row_count": 0, "total": "0.00", "total_brut": "0.00", "materiel": null,
                         "cq": "100.00", "mt_facture": null, "period_totals": "{\"2026-11\":{…}}",
                         "created_at": "…", "updated_at": "…" } ],
+  "suivi_validations": [ { "id": 1, "societe": "kyntus", "type": "RACC", "annee": 2026, "mois": 11,
+                           "mt_attachement": 1003545.8, "montant_facture": 802836.64, "delta_vf": 104522.11,
+                           "delta_lie": null, "delta_wsf": null, "mt_valide_vf": 907358.75, "etat": "Clos" } ],
   "users": [ { "id": 1, "name": "…", "email": "…", "password": "$2y$…", "role": "viewer",
                "is_active": true, "can_kyntus": true, "can_tesseo": false,
                "created_at": "…", "updated_at": "…" } ]
@@ -122,6 +130,9 @@ Règles :
 - l'envoi contient **toutes** les lignes : IONOS insère / met à jour par `id` et **supprime** les `id`
   absents — la base IONOS est une copie exacte. Renvoyer deux fois ne change rien ;
 - tout se fait dans une transaction : soit tout passe, soit rien ne change ;
+- `suivi_validations` (MT validé VF du suivi mensuel : RACC, SAV, B2B RACC, B2B SAV) est facultatif :
+  absent = table laissée telle quelle ; présent = copie exacte. Les montants arrivent déjà en nombres
+  et `mt_valide_vf` déjà calculé (Montant facturé + DELTA VF, ou DELTA LIE + DELTA WSF en B2B) ;
 - `users` ne peut pas être vide (protection contre un envoi qui supprimerait tous les comptes) ;
 - les mots de passe arrivent déjà hashés (bcrypt) : jamais en clair.
 

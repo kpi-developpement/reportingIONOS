@@ -1,6 +1,6 @@
 {{-- Dashboard d'une société (lecture seule).
      Structure : bandeau coloré → 01 vue d'ensemble (montants + points clés) → 02 par type
-                 → 03 évolution (courbe + carte de chaleur) → 04 contrôle qualité.
+                 → 03 évolution (courbe + carte de chaleur) → 04 MT validé VF → 05 contrôle qualité.
      Données : App\Services\Utilisateur\DashboardService::build(). --}}
 @extends('utilisateur.layouts.app', ['active' => $societe, 'tint' => $societe])
 
@@ -73,8 +73,12 @@
     <x-u::chart.evolution-chart :types="$types" :years="$chartYears" :default-year="$defaultYear" :delay="80" />
     <x-u::chart.heatmap :types="$types" :year="$defaultYear" :delay="120" />
 
-    {{-- 04 · Contrôle qualité --}}
-    <x-ui::text.section-title index="4" icon="fa-shield-halved" title="Contrôle qualité & Delta" hint="Dernier import de chaque type" class="u-reveal" />
+    {{-- 04 · MT validé VF (suivi mensuel) --}}
+    <x-ui::text.section-title index="4" icon="fa-circle-check" title="MT validé VF" hint="Suivi mensuel · survolez un mois" class="u-reveal" />
+    <x-u::card.validation-panel :validation="$validation" :delay="80" />
+
+    {{-- 05 · Contrôle qualité --}}
+    <x-ui::text.section-title index="5" icon="fa-shield-halved" title="Contrôle qualité & Delta" hint="Dernier import de chaque type" class="u-reveal" />
     <section class="u-grid-3" aria-label="Contrôle qualité">
         @foreach ($quality as $q)
             <x-u::card.quality-card :quality="$q" :delay="$loop->index * 100" />

@@ -79,6 +79,28 @@ class SyncTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
+    public function test_suivi_validations_are_mirrored_and_shown(): void
+    {
+        $p = $this->payload();
+        $p['users'][0]['can_kyntus'] = true;
+        $p['suivi_validations'] = [[
+            'id' => 4, 'societe' => 'kyntus', 'type' => 'B2B SAV', 'annee' => 2026, 'mois' => 3,
+            'mt_attachement' => 1000.0, 'montant_facture' => null, 'delta_vf' => null,
+            'delta_lie' => 700.0, 'delta_wsf' => 220.0, 'mt_valide_vf' => 920.0, 'etat' => 'Clos',
+        ]];
+        $this->send($p)->assertOk()->assertJson(['suivi_validations' => 1]);
+        $this->assertSame(920.0, \App\Models\SuiviValidation::find(4)->mt_valide_vf);
+
+        // Sans la clé (ancienne version de l'application interne) : la table n'est pas vidée.
+        $this->send($this->payload())->assertOk();
+        $this->assertSame(1, \App\Models\SuiviValidation::count());
+
+        // Liste vide envoyée : copie exacte → vidée.
+        $p['suivi_validations'] = [];
+        $this->send($p)->assertOk();
+        $this->assertSame(0, \App\Models\SuiviValidation::count());
+    }
+
     public function test_bad_signature_or_old_timestamp_is_refused(): void
     {
         $this->send($this->payload(), 'wrong-secret-wrong-secret-wrong-secret')->assertUnauthorized();

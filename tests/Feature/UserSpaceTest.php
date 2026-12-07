@@ -63,7 +63,13 @@ class UserSpaceTest extends TestCase
             'period_totals' => ['2026-11' => ['total' => 1000, 'total_brut' => 1200]],
         ]);
 
-        $this->actingAs($user)->get('/exports?societe=kyntus')->assertOk()->assertSee('Kyntus');
+        \App\Models\SuiviValidation::create([
+            'id' => 1, 'societe' => 'kyntus', 'type' => 'RACC', 'annee' => 2026, 'mois' => 11,
+            'mt_attachement' => 1000, 'montant_facture' => 800, 'delta_vf' => 90, 'mt_valide_vf' => 890, 'etat' => 'Clos',
+        ]);
+
+        $this->actingAs($user)->get('/exports?societe=kyntus')->assertOk()->assertSee('Kyntus')
+            ->assertSee('MT validé VF')->assertSee('B2B SAV')->assertSee('"val":890', false);
         $this->actingAs($user)->get('/exports?societe=tesseo')->assertForbidden();
         $this->actingAs($user)->get('/exports?societe=autre')->assertNotFound();
     }

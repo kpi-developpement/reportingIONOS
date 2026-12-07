@@ -48,6 +48,7 @@
 @import './components/card/societe-card.css';
 @import './components/card/total-card.css';
 @import './components/card/quality-card.css';
+@import './components/card/validation-panel.css';
 @import './components/card/summary-band.css';
 @import './components/card/insight-card.css';
 @import './components/chart/sparkline.css';

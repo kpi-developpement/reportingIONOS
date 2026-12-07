@@ -28,6 +28,11 @@ class SyncController extends Controller
         'created_at', 'updated_at',
     ];
 
+    private const SUIVI_COLUMNS = [
+        'id', 'societe', 'type', 'annee', 'mois', 'mt_attachement', 'montant_facture', 'delta_vf',
+        'delta_lie', 'delta_wsf', 'mt_valide_vf', 'etat',
+    ];
+
     public function __invoke(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -39,10 +44,20 @@ class SyncController extends Controller
             'users.*.id' => ['required', 'integer', 'min:1'],
             'users.*.email' => ['required', 'email'],
             'users.*.password' => ['required', 'string', 'min:20'],
+            // Facultatif : absent (ancienne version de l'application interne) = table laissée telle quelle.
+            'suivi_validations' => ['sometimes', 'array'],
+            'suivi_validations.*.id' => ['required', 'integer', 'min:1'],
+            'suivi_validations.*.societe' => ['required', 'in:kyntus,tesseo'],
+            'suivi_validations.*.type' => ['required', 'string', 'max:20'],
+            'suivi_validations.*.annee' => ['required', 'integer', 'between:2000,2100'],
+            'suivi_validations.*.mois' => ['required', 'integer', 'between:1,12'],
         ]);
 
         $batches = $this->only($request->input('export_batches', []), self::BATCH_COLUMNS);
         $users = $this->only($request->input('users', []), self::USER_COLUMNS);
+        $suivi = $request->has('suivi_validations')
+            ? $this->only($request->input('suivi_validations', []), self::SUIVI_COLUMNS)
+            : null;
 
         // period_totals : on stocke exactement le JSON reçu.
         foreach ($batches as &$batch) {
@@ -52,17 +67,24 @@ class SyncController extends Controller
         }
         unset($batch);
 
-        DB::transaction(function () use ($batches, $users) {
+        DB::transaction(function () use ($batches, $users, $suivi) {
             $this->mirror('export_batches', $batches, self::BATCH_COLUMNS);
             $this->mirror('users', $users, self::USER_COLUMNS);
+            if ($suivi !== null) {
+                $this->mirror('suivi_validations', $suivi, self::SUIVI_COLUMNS);
+            }
         });
 
-        Log::info('Synchronisation reçue', ['export_batches' => count($batches), 'users' => count($users)]);
+        $counts = [
+            'export_batches' => count($batches),
+            'users' => count($users),
+            'suivi_validations' => $suivi === null ? null : count($suivi),
+        ];
+        Log::info('Synchronisation reçue', $counts);
 
         return response()->json([
             'ok' => true,
-            'export_batches' => count($batches),
-            'users' => count($users),
+            ...$counts,
             'received_at' => now()->toIso8601String(),
         ]);
     }

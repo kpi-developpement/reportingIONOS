@@ -27,6 +27,7 @@ import { initHeadline } from './components/layout/headline.js';
 import { initBand } from './components/layout/band.js';
 import { initYearPulse } from './components/chart/year-pulse.js';
 import { initLogin } from './pages/login.js';
+import { initValidationPanel } from './components/card/validation-panel.js';
 
 function readPageData() {
     const el = document.getElementById('u-page-data');
@@ -65,6 +66,7 @@ function boot() {
     initSparklines(document, data);
     initHeatmap(document, data);
     initEvolutionChart(document, data);
+    initValidationPanel(document, data);
     initCountUp();
 
     // En dernier : déclenche les apparitions (et donc count-up / tracés).
